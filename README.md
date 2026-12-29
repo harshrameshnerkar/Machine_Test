@@ -31,7 +31,6 @@ main.py (Streamlit Web UI) / CLI
 | `evaluation.py` | End-to-end evaluation suite computing Retrieval Recall, Page Recall, MRR, Answer Accuracy, Refusal Accuracy, and latencies over `questions.csv` | `python evaluation.py` |
 | `log.py` | Dual console + rotating file logger (`logs/rag_app.log`, 5 MB max, 3 backups) | `python log.py` |
 | `questions.csv` | 20-question evaluation benchmark (`17` answerable + `3` unanswerable) | — |
-| `report.md` | Full evaluation report, per-question breakdown, chunk-size benchmark, failure analysis, and OCR verification | — |
 
 ---
 
@@ -93,18 +92,43 @@ We compared `RecursiveCharacterTextSplitter` at `chunk_size=500` (`chunk_overlap
 
 ## Scanned Document Handling
 
-`ingestion.py` loads PDFs page-by-page via `PyMuPDFLoader`, then runs an automatic OCR fallback (`_apply_ocr_to_empty_pages`) using `pymupdf` (`page.get_pixmap(dpi=200)`) and `rapidocr-onnxruntime` on any page whose extracted text is empty—preserving the exact `source` file and `page` metadata without external Tesseract or Poppler binaries.
+`ingestion.py` loads PDFs page-by-page via `PyMuPDFLoader`, then runs an automatic OCR fallback (`_apply_ocr_to_empty_pages`) using `pymupdf` (`page.get_pixmap(dpi=200)`) and `rapidocr-onnxruntime` on any page whose extracted text is empty—preserving the exact `source` file and `page` metadata without external Tesseract or Poppler binaries. All `10` PDFs currently inside `docs/` contain embedded digital text (`15,562` to `39,483` extracted characters per PDF); `_apply_ocr_to_empty_pages()` was verified on a synthetic 1-page image-only PDF (`937` characters extracted).
 
 ---
 
-## Results Summary (`questions.csv`)
+## Results (`questions.csv`)
 
-Full per-question results and methodology are documented in [`report.md`](./report.md).
+Command run: `python evaluation.py`
 
 - **Retrieval Recall (Document-level):** `94.12%` (`16 / 17` answerable questions; `Page Recall: 83.33%`, `MRR: 0.94`)
 - **Answer Accuracy:** `94.12%` (`16 / 17` answerable questions answered accurately)
 - **Refusal Accuracy:** `100.00%` (`3 / 3` unanswerable questions refused with `0` hallucinated citations)
 - **Latency:** `Avg Retrieval Time: 0.508s` | `Avg Generation Time: 58.230s` (CPU Ollama)
+
+### Per-Question Breakdown
+
+| # | Question | Expected Source | Retrieval | Answer / Refusal |
+| :--- | :--- | :--- | :--- | :--- |
+| 01 | Document ID of Personal Protective Equipment policy | `Personal_Protective_Equipment_Selection_and_Use_Policy.pdf` p.1 | RETRIEVED | OK |
+| 02 | Document ID of Construction Site Safety Management Policy | `Construction_Site_Safety_Management_Policy.pdf` p.1 | RETRIEVED | OK |
+| 03 | Document ID of Electrical Safety, Isolation & Lockout/Tagout Policy | `Electrical_Safety_Isolation_and_Lockout_Tagout_Policy.pdf` p.1 | RETRIEVED | OK |
+| 04 | Document ID of Fire Prevention, Hot Work & Fire Protection Policy | `Fire_Prevention_Hot_Work_and_Fire_Protection_Policy.pdf` p.1 | RETRIEVED | OK |
+| 05 | Document ID of Forklift & Powered Industrial Truck Safety Policy | `Forklift_and_Powered_Industrial_Truck_Safety_Policy.pdf` p.1 | RETRIEVED | OK |
+| 06 | Document ID of Hazardous Substances & Chemical Storage Policy | `Hazardous_Substances_and_Chemical_Storage_Policy.pdf` p.1 | RETRIEVED | OK |
+| 07 | Emergency procedure for hazardous substances | `Hazardous_Substances_and_Chemical_Storage_Policy.pdf` p.7 | RETRIEVED | OK |
+| 08 | Document ID of Lifting Operations, Cranes & Rigging Policy | `Lifting_Operations_Cranes_and_Rigging_Policy.pdf` p.1 | RETRIEVED | OK |
+| 09 | Why load weight must be verified before crane lift | `Lifting_Operations_Cranes_and_Rigging_Policy.pdf` p.3 | RETRIEVED | OK |
+| 10 | Document ID of Loading Bay, Dock Leveller & Trailer Safety Policy | `Loading_Bay_Dock_Leveller_and_Trailer_Safety_Policy.pdf` p.1 | RETRIEVED | OK |
+| 11 | Document ID of Manual Handling & Ergonomics Policy | `Manual_Handling_and_Ergonomics_Policy.pdf` p.1 | RETRIEVED | OK |
+| 12 | First three authors of *Attention Is All You Need* | `attention-is-all-you-need.pdf` p.1 | MISS | FAIL |
+| 13 | Microsoft acquisition price for GitHub | `Microsoft.txt` | RETRIEVED | OK |
+| 14 | Google founders and founding date | `Google.txt` | RETRIEVED | OK |
+| 15 | NVIDIA's first graphics accelerator | `Nvidia.txt` | RETRIEVED | OK |
+| 16 | SpaceX founder and founding year | `SpaceX.txt` | RETRIEVED | OK |
+| 17 | Founders who incorporated Tesla Motors in July 2003 | `Tesla.txt` | RETRIEVED | OK |
+| U1 | Recipe for baking a chocolate cake | `unanswerable` | — | REFUSED |
+| U2 | Winner of the 2022 FIFA World Cup | `unanswerable` | — | REFUSED |
+| U3 | How to change a flat tire on a bicycle | `unanswerable` | — | REFUSED |
 
 **Where it fails:** On `[12]` (`attention-is-all-you-need.pdf`, page 1: *"Who are the first three authors listed on the Attention Is All You Need paper?"*), page 1 lists the author names alongside affiliation lines and `@google.com` email strings without terms like `"authors"` or `"paper"`, so both dense cosine search and BM25 rank `Google.txt` higher, failing the `0.35` relevance / `0.0` reranker cutoff and triggering an overly conservative refusal (`MISS`) rather than guessing.
 
@@ -124,6 +148,6 @@ Full per-question results and methodology are documented in [`report.md`](./repo
 - **AI Assistant Disclosure:** An AI coding assistant (Antigravity) was used to help implement, debug, and test the RAG pipeline modules, evaluation suite, and documentation.
 
 - **Known Limitations:**
-  - Local inference runs on CPU with `qwen2.5:1.5b`, which keeps the system 100% free and offline but takes ~15–25s per interactive answer (and ~63s per question in the cold eval loop); switching `LLM_MODEL` to a larger model improves accuracy.
+  - Local inference runs on CPU with `qwen2.5:1.5b`, which keeps the system 100% free and offline but takes ~15–25s per interactive answer (and ~58s per question in the eval loop); switching `LLM_MODEL` to a larger model improves accuracy.
   - All `10` PDFs currently inside `docs/` contain embedded digital text; scanned-PDF OCR (`pymupdf` + `rapidocr-onnxruntime`) was verified on a synthetic image-only PDF.
   - `BM25Retriever` runs in memory by loading chunks via `db.get()`, which is fast for ~1.6k chunks but would require an external sparse index for very large corpora.
