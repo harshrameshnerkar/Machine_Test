@@ -163,7 +163,7 @@ Command run: `python evaluation.py`
 
 ## AI Assistant Disclosure & Known Limitations
 
-- **AI Assistant Disclosure:** An AI coding assistant (Antigravity) was used to debug, and test evaluation suite, and documentation.
+- **AI Assistant Disclosure:** An AI coding assistant (Antigravity) was used to debug, test evaluation suite, and documentation.
 
 - **Known Limitations:**
   - Local inference runs on CPU with `qwen2.5:1.5b`, which keeps the system 100% free and offline but takes ~15–25s per interactive answer (and ~58s per question in the eval loop); switching `LLM_MODEL` to a larger model improves accuracy.
