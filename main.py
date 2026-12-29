@@ -98,7 +98,7 @@ if user_query := st.chat_input("Ask a question about your policy or company docu
         st.markdown(user_query)
 
     with st.chat_message("assistant"):
-        k_candidates = 6 if use_reranker else 5
+        k_candidates = 10 if use_reranker else 5
         retriever = load_hybrid_retriever(k_candidates)
         if retriever is None:
             error_msg = "No indexed documents found. Run `python ingestion.py`."

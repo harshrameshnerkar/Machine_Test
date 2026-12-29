@@ -4,6 +4,7 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_ollama import ChatOllama
 
+from answer_generation import format_docs
 from retrieval import get_hybrid_retriever, get_vectorstore, retrieve_documents
 
 load_dotenv()
@@ -79,7 +80,7 @@ def start_chat():
             if not source_docs:
                 answer = REFUSAL_MESSAGE
             else:
-                context_text = "\n\n".join(doc.page_content for doc in source_docs)
+                context_text = format_docs(source_docs)
                 answer = qa_chain.invoke({
                     "input": question,
                     "context": context_text,

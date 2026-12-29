@@ -6,6 +6,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_ollama import ChatOllama
 from dotenv import load_dotenv
 
+from answer_generation import format_docs
 from retrieval import get_hybrid_retriever, get_vectorstore, retrieve_documents
 
 load_dotenv()
@@ -55,9 +56,6 @@ def main():
         ),
         ("human", "Context:\n{context}\n\nQuestion: {question}"),
     ])
-
-    def format_docs(docs):
-        return "\n\n".join(doc.page_content for doc in docs)
 
     chain = prompt | llm | StrOutputParser()
 

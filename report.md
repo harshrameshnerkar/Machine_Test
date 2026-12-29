@@ -43,12 +43,12 @@ Command run: `python evaluation.py`
 | :--- | :--- |
 | Total Questions Evaluated | `20` (`17` answerable, `3` unanswerable) |
 | **Retrieval Recall (Document-level)** | **`94.12%` (`16 / 17`)** |
-| **Page Recall** | **`75.00%`** |
+| **Page Recall** | **`83.33%`** |
 | **Mean Reciprocal Rank (MRR)** | **`0.94`** |
-| **Answer Accuracy** | **`88.24%` (`15 / 17`)** |
+| **Answer Accuracy** | **`94.12%` (`16 / 17`)** |
 | **Refusal Accuracy** | **`100.00%` (`3 / 3`)** |
-| Avg Retrieval Latency | `0.420s` |
-| Avg Generation Latency | `63.489s` (local CPU `qwen2.5:1.5b`) |
+| Avg Retrieval Latency | `0.508s` |
+| Avg Generation Latency | `58.230s` (local CPU `qwen2.5:1.5b`) |
 
 ### Per-Question Breakdown
 
@@ -56,7 +56,7 @@ Command run: `python evaluation.py`
 | :--- | :--- | :--- | :--- | :--- |
 | 01 | Document ID of Personal Protective Equipment policy | `Personal_Protective_Equipment_Selection_and_Use_Policy.pdf` p.1 | RETRIEVED | OK |
 | 02 | Document ID of Construction Site Safety Management Policy | `Construction_Site_Safety_Management_Policy.pdf` p.1 | RETRIEVED | OK |
-| 03 | Document ID of Electrical Safety, Isolation & Lockout/Tagout Policy | `Electrical_Safety_Isolation_and_Lockout_Tagout_Policy.pdf` p.1 | RETRIEVED | FAIL |
+| 03 | Document ID of Electrical Safety, Isolation & Lockout/Tagout Policy | `Electrical_Safety_Isolation_and_Lockout_Tagout_Policy.pdf` p.1 | RETRIEVED | OK |
 | 04 | Document ID of Fire Prevention, Hot Work & Fire Protection Policy | `Fire_Prevention_Hot_Work_and_Fire_Protection_Policy.pdf` p.1 | RETRIEVED | OK |
 | 05 | Document ID of Forklift & Powered Industrial Truck Safety Policy | `Forklift_and_Powered_Industrial_Truck_Safety_Policy.pdf` p.1 | RETRIEVED | OK |
 | 06 | Document ID of Hazardous Substances & Chemical Storage Policy | `Hazardous_Substances_and_Chemical_Storage_Policy.pdf` p.1 | RETRIEVED | OK |
@@ -79,7 +79,7 @@ Command run: `python evaluation.py`
 
 ## 5. Failure Analysis
 
-The system failed on two of the 17 answerable questions (`[03]` and `[12]`). On question `[03]` (*Document ID of Electrical Safety, Isolation and Lockout/Tagout Policy*), Hybrid Search retrieved the correct PDF, but the top-4 reranked chunks came from pages 2, 5, 8, and 9 rather than page 1 (where `POL-WH-009` appears), so the `1.5B` generator read the recurring page header (`"SITESENSE | DEMONSTRATION DOCUMENT"`) as the Document ID. On question `[12]` (*first three authors of Attention Is All You Need*), the author block on page 1 is interleaved with footnote asterisks and `@google.com` email strings, causing its dense similarity and Cross-Encoder scores to fall below the strict cutoff and triggering an overly conservative refusal rather than guessing.
+The system failed on one of the 17 answerable questions (`[12]`). With `k_candidates=10` passed to `CrossEncoderReranker(top_n=4)`, `[03]` (`Electrical_Safety_Isolation_and_Lockout_Tagout_Policy.pdf` p.1, `POL-WH-009`) now ranks inside the top-4 and answers accurately (`16/17`). On `[12]` (*first three authors of Attention Is All You Need*), page 1 lists the author names alongside affiliation lines and `@google.com` email strings without terms like `"authors"` or `"paper"`, so both dense cosine search and BM25 rank `Google.txt` higher, causing the query to fall below the strict cutoff and trigger a conservative refusal rather than guessing.
 
 ---
 
@@ -90,10 +90,9 @@ The system failed on two of the 17 answerable questions (`[03]` and `[12]`). On 
 
 ---
 
-## 7. Essential References
+## 7. Official Documentation References
 
-- **Official Documentation:** [LangChain How-To Guides](https://python.langchain.com/docs/how_to/), [Chroma Integration](https://python.langchain.com/docs/integrations/vectorstores/chroma/), [ChatOllama](https://python.langchain.com/docs/integrations/chat/ollama/), [Streamlit Chat API](https://docs.streamlit.io/develop/api-reference/chat)
-- **Ingestion & OCR (`ingestion.py`):** [Stack Overflow #76600384](https://stackoverflow.com/questions/76600384/unable-to-read-text-data-file-using-textloader-from-langchain-document-loaders-l), [Stack Overflow #76675978](https://stackoverflow.com/questions/76675978/how-can-i-use-langchain-document-loaders-pypdfloader-for-pdf-documents-uploade), [Stack Overflow #62429161](https://stackoverflow.com/questions/62429161/ocr-a-multipage-pdf-in-python), [langchain-ai/langchain#9749](https://github.com/langchain-ai/langchain/issues/9749)
-- **Hybrid Search, Embeddings & Thresholding (`retrieval.py`):** [Stack Overflow #76647679](https://stackoverflow.com/questions/76647679/how-to-substitute-the-openaiembeddings-with-huggingface-on-langchain), [Stack Overflow #79477745](https://stackoverflow.com/questions/79477745/bm25retriever-chromadb-hybrid-search-optimization-using-langchain), [Stack Overflow #76678783](https://stackoverflow.com/questions/76678783/langchains-chroma-vectordb-similarity-search-with-score-and-vectordb-similari), [Medium — Similarity Threshold](https://meisinlee.medium.com/better-rag-retrieval-similarity-with-threshold-a6dbb535ef9e)
-- **Reranking, Generation & Citations (`reranker.py`, `answer_generation.py`, `history_aware_generation.py`):** [Medium — Hybrid + Reranker Guide](https://medium.com/@jhparmar/a-practical-guide-with-working-code-for-building-retrieval-augmented-systems-plus-a-look-at-the-96f679141aec), [Medium — Local Ollama RAG](https://pierre-schwartz.medium.com/implement-rag-with-langchain-and-local-ollama-models-3212b168cc3c), [Stack Overflow #76369038](https://stackoverflow.com/questions/76369038/getting-the-source-of-information-with-langchain), [Stack Overflow #78411267](https://stackoverflow.com/questions/78411267/langchain-rag-with-history-and-citations)
-- **UI, Logging & Evaluation (`main.py`, `log.py`, `evaluation.py`):** [Stack Overflow #76658904](https://stackoverflow.com/questions/76658904/langchain-with-conversationbuffermemory-in-streamlit-application-does-not-work), [Stack Overflow #53464104](https://stackoverflow.com/questions/53464104/rotatingfilehandler-with-console-logging), [Medium — Hit Rate & MRR](https://medium.com/@nikhil.dharmaram/evaluate-retrieval-quality-in-rag-pipelines-mean-reciprocal-rank-mrr-and-average-precision-ap-5385486a3629), [Ramakm/RAG](https://github.com/Ramakm/RAG/blob/main/0.%20RAG%20Fundamentals/38_end-2-end_rag_evaluation/end-2-end_rag_evaluation.ipynb)
+- **LangChain How-To Guides:** https://python.langchain.com/docs/how_to/
+- **LangChain Chroma Integration:** https://python.langchain.com/docs/integrations/vectorstores/chroma/
+- **LangChain Ollama Integration (`ChatOllama`):** https://python.langchain.com/docs/integrations/chat/ollama/
+- **Streamlit Chat & Caching API:** https://docs.streamlit.io/develop/api-reference/chat

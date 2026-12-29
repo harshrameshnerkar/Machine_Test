@@ -1,5 +1,7 @@
 # Local answer generation pipeline using LangChain LCEL, Ollama, and metadata citations
 
+import argparse
+
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_ollama import ChatOllama
@@ -76,9 +78,27 @@ def generate_answer(query: str, docs, llm, chat_history: list | None = None) -> 
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Ask questions over ingested documents with citations.")
+    parser.add_argument("-q", "--query", default=None, help="Run a single question non-interactively.")
+    args, _ = parser.parse_known_args()
+
     vectorstore = get_vectorstore()
     retriever = get_hybrid_retriever(vectorstore=vectorstore, k=5)
     llm = get_llm()
+
+    if args.query:
+        relevant_docs = retrieve_documents(args.query, retriever, k=5, vectorstore=vectorstore)
+        answer = generate_answer(args.query, relevant_docs, llm)
+        citations = extract_citations(relevant_docs)
+        print("\n--- Answer ---")
+        print(answer)
+        print("\n--- Sources & Citations ---")
+        if citations:
+            for i, citation in enumerate(citations, 1):
+                print(f"[{i}] File: {citation['location']}")
+        else:
+            print("No matching source documents found.")
+        return
 
     print("=== Local Hybrid RAG Q&A CLI (BM25 + Chroma + Ollama) ===")
     print("Type your question below. Type 'exit' or 'quit' to stop.\n")

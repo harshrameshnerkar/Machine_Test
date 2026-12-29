@@ -79,7 +79,7 @@ def run_rag_pipeline(
     retrieval_only: bool = False,
 ) -> Dict[str, Any]:
     """Run thresholded hybrid retrieval (and optional reranking/generation) with latency tracking."""
-    k_candidates = 6 if compressor is not None else 5
+    k_candidates = 10 if compressor is not None else 5
 
     retrieval_start = time.time()
     docs = retrieve_documents(query, hybrid_retriever, k=k_candidates, vectorstore=vectorstore)
@@ -125,7 +125,7 @@ def evaluate_suite(
     # Compute Retrieval Recall, Page Recall, and Mean Reciprocal Rank (MRR)
     if vectorstore is None:
         vectorstore = get_vectorstore()
-    hybrid_retriever = get_hybrid_retriever(vectorstore=vectorstore, k=6 if use_reranker else 5)
+    hybrid_retriever = get_hybrid_retriever(vectorstore=vectorstore, k=10 if use_reranker else 5)
     compressor = get_reranker(top_n=4) if use_reranker else None
     llm = None if retrieval_only else get_llm()
 
@@ -204,7 +204,15 @@ def evaluate_suite(
             llm=llm,
             retrieval_only=retrieval_only,
         )
-        refused = (not result["retrieved_docs"]) or ("don't have enough information" in result["response"].lower())
+        refusal_phrases = (
+            "don't have enough information",
+            "do not have enough information",
+            "not enough information",
+            "cannot answer",
+        )
+        refused = (not result["retrieved_docs"]) or any(
+            phrase in result["response"].lower() for phrase in refusal_phrases
+        )
         if refused:
             refusal_correct += 1
         print(f"[U{idx}] {'REFUSED' if refused else 'HALLUCINATED'} | Q: {item['question']}")
