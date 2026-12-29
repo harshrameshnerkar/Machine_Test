@@ -108,6 +108,26 @@ Full per-question results and methodology are documented in [`report.md`](./repo
 
 ---
 
+## Essential References
+
+### Official Documentation
+- **LangChain Document Loaders, Text Splitters & Retrievers:** https://python.langchain.com/docs/how_to/
+- **ChromaDB + LangChain Integration (`similarity_search_with_relevance_scores`):** https://python.langchain.com/docs/integrations/vectorstores/chroma/
+- **Ollama + LangChain (`ChatOllama`):** https://python.langchain.com/docs/integrations/chat/ollama/
+- **Streamlit Chat Elements & Caching (`st.chat_message`, `st.cache_resource`):** https://docs.streamlit.io/develop/api-reference/chat
+
+### Community References (Stack Overflow, Medium & GitHub)
+- **UTF-8 / Mixed Encoding `TextLoader` & `DirectoryLoader` (`ingestion.py`):** [Stack Overflow #76600384](https://stackoverflow.com/questions/76600384/unable-to-read-text-data-file-using-textloader-from-langchain-document-loaders-l), [langchain-ai/langchain#9749](https://github.com/langchain-ai/langchain/issues/9749)
+- **PDF Page Extraction & Scanned-Page OCR Fallback (`ingestion.py`):** [Stack Overflow #76675978](https://stackoverflow.com/questions/76675978/how-can-i-use-langchain-document-loaders-pypdfloader-for-pdf-documents-uploade), [Stack Overflow #62429161](https://stackoverflow.com/questions/62429161/ocr-a-multipage-pdf-in-python)
+- **Local `HuggingFaceEmbeddings` & `ChatOllama` LCEL (`ingestion.py`, `retrieval.py`, `answer_generation.py`):** [Stack Overflow #76647679](https://stackoverflow.com/questions/76647679/how-to-substitute-the-openaiembeddings-with-huggingface-on-langchain), [Medium — Local Ollama RAG](https://pierre-schwartz.medium.com/implement-rag-with-langchain-and-local-ollama-models-3212b168cc3c)
+- **Hybrid Search (`BM25Retriever` + Chroma `EnsembleRetriever`) & Score Thresholding (`retrieval.py`):** [Stack Overflow #79477745](https://stackoverflow.com/questions/79477745/bm25retriever-chromadb-hybrid-search-optimization-using-langchain), [Stack Overflow #76678783](https://stackoverflow.com/questions/76678783/langchains-chroma-vectordb-similarity-search-with-score-and-vectordb-similari), [Medium — Similarity Threshold](https://meisinlee.medium.com/better-rag-retrieval-similarity-with-threshold-a6dbb535ef9e)
+- **Cross-Encoder Reranking (`reranker.py`) & Metadata Citations (`answer_generation.py`):** [Medium — Practical Hybrid + Reranker Guide](https://medium.com/@jhparmar/a-practical-guide-with-working-code-for-building-retrieval-augmented-systems-plus-a-look-at-the-96f679141aec), [Stack Overflow #76369038](https://stackoverflow.com/questions/76369038/getting-the-source-of-information-with-langchain)
+- **History-Aware Query Reformulation (`history_aware_generation.py`):** [Stack Overflow #78411267](https://stackoverflow.com/questions/78411267/langchain-rag-with-history-and-citations)
+- **Streamlit UI Caching & Rotating Logging (`main.py`, `log.py`):** [Stack Overflow #76658904](https://stackoverflow.com/questions/76658904/langchain-with-conversationbuffermemory-in-streamlit-application-does-not-work), [Stack Overflow #53464104](https://stackoverflow.com/questions/53464104/rotatingfilehandler-with-console-logging)
+- **RAG Retrieval Recall & MRR Evaluation (`evaluation.py`):** [Medium — Hit Rate & MRR](https://medium.com/@nikhil.dharmaram/evaluate-retrieval-quality-in-rag-pipelines-mean-reciprocal-rank-mrr-and-average-precision-ap-5385486a3629), [Ramakm/RAG](https://github.com/Ramakm/RAG/blob/main/0.%20RAG%20Fundamentals/38_end-2-end_rag_evaluation/end-2-end_rag_evaluation.ipynb)
+
+---
+
 ## AI Assistant Disclosure & Known Limitations
 
 - **AI Assistant Disclosure:** An AI coding assistant (Antigravity) was used to help debug Windows virtual environment/encoding issues, structure and clean up the Python modules using standard LangChain/Streamlit/ChromaDB community patterns, calibrate the out-of-scope refusal threshold, run evaluations, and author documentation (`README.md`, `report.md`).
