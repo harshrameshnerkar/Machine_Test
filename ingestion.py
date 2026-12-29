@@ -1,4 +1,5 @@
 
+import argparse
 import os
 import pymupdf
 from langchain_community.document_loaders import TextLoader, DirectoryLoader, PyMuPDFLoader
@@ -130,8 +131,10 @@ def create_vector_store(chunks, persist_directory=PERSIST_DIRECTORY):
     return vectorstore
 
 
-def ensure_vectorstore(docs_path="docs", persist_directory=PERSIST_DIRECTORY):
+def ensure_vectorstore(docs_path=None, persist_directory=PERSIST_DIRECTORY, chunk_size=1000, chunk_overlap=100):
     """Load persisted Chroma vector store or build it from docs_path if missing/empty."""
+    if docs_path is None:
+        docs_path = "documents" if os.path.exists("documents") else "docs"
     if os.path.exists(persist_directory) and os.listdir(persist_directory):
         vectorstore = Chroma(
             persist_directory=persist_directory,
@@ -145,7 +148,7 @@ def ensure_vectorstore(docs_path="docs", persist_directory=PERSIST_DIRECTORY):
         return None
 
     documents = load_documents(docs_path)
-    chunks = split_documents(documents)
+    chunks = split_documents(documents, chunk_size=chunk_size, chunk_overlap=chunk_overlap)
     return create_vector_store(chunks, persist_directory)
 
 
@@ -171,13 +174,21 @@ def ingest_file(file_path: str, display_source: str | None = None, vectorstore=N
 
 def main():
     """Main ingestion pipeline."""
+    parser = argparse.ArgumentParser(description="Ingest documents into ChromaDB.")
+    parser.add_argument("--docs-path", default=None, help="Folder containing documents (defaults to 'documents' or 'docs').")
+    parser.add_argument("--persist-dir", default=PERSIST_DIRECTORY, help="ChromaDB persistence directory.")
+    parser.add_argument("--chunk-size", type=int, default=1000, help="Chunk size for RecursiveCharacterTextSplitter.")
+    parser.add_argument("--chunk-overlap", type=int, default=100, help="Chunk overlap for RecursiveCharacterTextSplitter.")
+    parser.add_argument("--force", action="store_true", help="Re-ingest even if persist directory already exists.")
+    args, _ = parser.parse_known_args()
+
     print("=== RAG Document Ingestion Pipeline ===\n")
 
-    docs_path = "docs"
+    docs_path = args.docs_path or ("documents" if os.path.exists("documents") else "docs")
 
-    if os.path.exists(PERSIST_DIRECTORY) and os.listdir(PERSIST_DIRECTORY):
+    if not args.force and os.path.exists(args.persist_dir) and os.listdir(args.persist_dir):
         vectorstore = Chroma(
-            persist_directory=PERSIST_DIRECTORY,
+            persist_directory=args.persist_dir,
             embedding_function=get_embedding_model(),
             collection_metadata={"hnsw:space": "cosine"},
         )
@@ -187,11 +198,11 @@ def main():
             return vectorstore
         print("Existing vector store is empty. Re-initializing...\n")
     else:
-        print("Persistent directory does not exist. Initializing vector store...\n")
+        print("Initializing vector store...\n")
 
     documents = load_documents(docs_path)
-    chunks = split_documents(documents)
-    vectorstore = create_vector_store(chunks, PERSIST_DIRECTORY)
+    chunks = split_documents(documents, chunk_size=args.chunk_size, chunk_overlap=args.chunk_overlap)
+    vectorstore = create_vector_store(chunks, args.persist_dir)
 
     print("\nIngestion complete! Documents are now ready for RAG queries.")
     return vectorstore

@@ -39,10 +39,11 @@ A completely local, privacy-preserving Retrieval-Augmented Generation (RAG) syst
 
 ---
 
-## Setup & Quickstart
+## Setup & Quickstart (From a Clean Clone)
 
-1. **Activate virtual environment and install dependencies:**
+1. **Create and activate a virtual environment, then install dependencies:**
    ```powershell
+   python -m venv venv
    .\venv\Scripts\Activate.ps1
    pip install -r requirements.txt
    ```
@@ -50,17 +51,52 @@ A completely local, privacy-preserving Retrieval-Augmented Generation (RAG) syst
    ```powershell
    ollama pull qwen2.5:1.5b
    ```
-3. **Ingest documents from `docs/` into `db/chroma_db`:**
+3. **Ingest all documents (`documents/` or `docs/`) into `db/chroma_db`:**
    ```powershell
    python ingestion.py
    ```
-4. **Launch the Streamlit UI (or run any CLI script):**
+4. **Run the 20-question evaluation suite (retrieval recall, answer accuracy, and refusal accuracy):**
    ```powershell
+   python evaluation.py
+   ```
+   *(Use `--retrieval-only` for a fast retrieval + refusal check without LLM calls, `--compare-chunks` to benchmark `chunk_size=500` vs `1000`, or `--csv questions.csv` to point at a custom CSV.)*
+5. **Launch the CLI or Streamlit UI:**
+   ```powershell
+   python answer_generation.py   # or python history_aware_generation.py
    streamlit run main.py
    ```
-5. **Run retrieval evaluation:**
-   ```powershell
-   python evaluation.py --retrieval-only --reranker
+
+---
+
+## Chunk Size Experiment & Selection
+
+We compared `RecursiveCharacterTextSplitter` at `chunk_size=500` (`chunk_overlap=50`) vs `chunk_size=1000` (`chunk_overlap=100`) using `python evaluation.py --compare-chunks`:
+
+| `chunk_size` | Total Chunks | Retrieval Recall | Page Recall | MRR | Refusal Accuracy |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `500` | `3,542` | `94.12%` (`16/17`) | `66.67%` | `0.91` | `100.00%` (`3/3`) |
+| **`1000` (chosen)** | **`1,633`** | **`94.12%` (`16/17`)** | **`75.00%`** | **`0.94`** | **`100.00%` (`3/3`)** |
+
+**Choice:** We chose **`chunk_size=1000` (`chunk_overlap=100`)** because both sizes achieved `94.12%` document-level Retrieval Recall and `100%` refusal accuracy, while `chunk_size=1000` kept policy headers/rules intact within single chunks—improving **Page Recall (`75.00%` vs `66.67%`)** and **MRR (`0.94` vs `0.91`)** while cutting the Chroma/BM25 index size by more than half (`1,633` vs `3,542` chunks).
+
+---
+
+## Scanned Document Handling
+
+`ingestion.py` loads PDFs page-by-page via `PyMuPDFLoader`, then runs an automatic OCR fallback (`_apply_ocr_to_empty_pages`) using `pymupdf` (`page.get_pixmap(dpi=200)`) and `rapidocr-onnxruntime` on any page whose extracted text is empty—preserving the exact `source` file and `page` metadata without requiring external Tesseract/Poppler binaries. *(Note: all 10 PDFs currently inside `docs/` already contain embedded digital text; the OCR fallback was verified on a synthetic 1-page image-only scanned PDF.)*
+
+---
+
+## Results (`python evaluation.py` on 20-Question Benchmark)
+
+*Note: `questions.csv` was not present in the folder, so `evaluation.py` ran its built-in 20-question benchmark (`17` answerable questions across `docs/` + `3` unanswerable out-of-scope questions) using Hybrid Search (`BM25Retriever` + `Chroma`) + `cross-encoder/ms-marco-MiniLM-L-6-v2` reranking + `ChatOllama` (`qwen2.5:1.5b`):*
+
+- **Retrieval Recall:** `94.12%` (`16 / 17` answerable questions retrieved the expected source file; `Page Recall: 75.00%`, `MRR: 0.94`)
+- **Answer Accuracy:** `88.24%` (`15 / 17` answerable questions answered accurately)
+- **Refusal Accuracy:** `100.00%` (`3 / 3` unanswerable questions refused cleanly with `0` hallucinated citations)
+- **Latency:** `Avg Retrieval Time: 0.420s` | `Avg Generation Time: 63.489s` (CPU Ollama)
+
+**Where it fails:** On `[03]` (`Electrical_Safety_Isolation_and_Lockout_Tagout_Policy.pdf`), the correct PDF was retrieved (`RETRIEVED`), but the top-4 reranked chunks came from pages 2, 5, 8, and 9 rather than page 1 (which contains `POL-WH-009`), causing `qwen2.5:1.5b` to misreport the repeated page header `"SITESENSE | DEMONSTRATION DOCUMENT"` as the Document ID; and on `[12]` (`attention-is-all-you-need.pdf`, page 1), the query asking for the first three authors fell below the strict relevance/reranker cutoff because the author block is interleaved with asterisks and email addresses, causing an overly conservative refusal (`MISS`).
 
 ---
 
