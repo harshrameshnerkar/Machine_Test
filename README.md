@@ -6,14 +6,32 @@ A completely local, privacy-preserving Retrieval-Augmented Generation (RAG) syst
 
 ## Pipeline Architecture
 
-```text
-main.py (Streamlit Web UI) / CLI
- └── ingestion.py (load .txt/.pdf + RapidOCR fallback -> db/chroma_db)
- └── history_aware_generation.py (rewrite follow-up query via chat_history)
- └── retrieval.py (BM25 + Chroma Hybrid Search via EnsembleRetriever RRF)
- └── reranker.py (CrossEncoderReranker: cross-encoder/ms-marco-MiniLM-L-6-v2 -> top 4)
- └── answer_generation.py (ChatOllama grounded answer + source/page citations)
- └── log.py (logs queries, citations & latencies to logs/rag_app.log)
+```mermaid
+flowchart TD
+    subgraph Ingestion ["1. Document Ingestion (ingestion.py)"]
+        A["docs/ (.pdf & .txt files)"] --> B["Loaders (PyMuPDFLoader & TextLoader)"]
+        B --> C{"Empty PDF page text?"}
+        C -- Yes --> D["RapidOCR Fallback (pymupdf 200 DPI)"]
+        C -- No --> E["Preserve source & page metadata"]
+        D --> E
+        E --> F["RecursiveCharacterTextSplitter (chunk_size=1000, overlap=100)"]
+        F --> G["HuggingFaceEmbeddings (all-MiniLM-L6-v2)"]
+        G --> H[("ChromaDB (db/chroma_db)")]
+    end
+
+    subgraph Query ["2. Query, Retrieval, Reranking & Citation (main.py / CLI)"]
+        Q["User Question"] --> R["History-Aware Rewriter (history_aware_generation.py)"]
+        R --> S["Hybrid Retrieval (BM25 0.4 + Chroma 0.6 in retrieval.py)"]
+        H -.-> S
+        S --> T{"Dense relevance >= 0.35?"}
+        T -- No --> X["Deterministic Refusal (I don't have enough information...)"]
+        T -- Yes --> U["Cross-Encoder Reranker (reranker.py: score >= 0.0, top 4)"]
+        U --> V{"Any chunks >= 0.0?"}
+        V -- No --> X
+        V -- Yes --> W["ChatOllama qwen2.5:1.5b (answer_generation.py)"]
+        W --> Y["Grounded Answer + Source File & Page Citations"]
+        Y --> Z["Rotating Log (log.py -> logs/rag_app.log)"]
+    end
 ```
 
 ---
