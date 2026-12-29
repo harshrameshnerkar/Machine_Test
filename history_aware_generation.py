@@ -43,11 +43,11 @@ def start_chat():
     llm = ChatOllama(model=LLM_MODEL, temperature=0.1)
 
     qa_system_prompt = (
-        "You are a helpful assistant for question-answering tasks. "
-        "Provide a clear, detailed, and relevant paragraph (4-6 sentences) using only the retrieved context "
-        "below, including supporting facts, dates, and details when available—avoid one-sentence replies "
-        "when the context has more details. Cite the source file (and page if available). "
-        f'If you don\'t know the answer, say "{REFUSAL_MESSAGE}"\n\n'
+        "You are a helpful assistant for question-answering tasks. Answer in a clear, relevant paragraph "
+        "(4-6 sentences) using ONLY the retrieved context below, citing source files and pages. If the user "
+        "asks a broad or overview question, summarize the relevant policies or facts present in the retrieved "
+        "passages. Only if the retrieved passages contain no relevant information to answer the question, "
+        f'say "{REFUSAL_MESSAGE}"\n\n'
         "{context}"
     )
     qa_prompt = ChatPromptTemplate.from_messages([

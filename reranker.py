@@ -48,11 +48,10 @@ def main():
     prompt = ChatPromptTemplate.from_messages([
         (
             "system",
-            "You are a helpful assistant. Provide a clear, detailed, and relevant paragraph (4-6 sentences) "
-            "strictly based on the following reranked context, including supporting facts, dates, and details "
-            "when available—avoid one-sentence replies when the context contains more information. Cite the source "
-            "file (and page if available). If the answer is not in the context, "
-            f'say "{REFUSAL_MESSAGE}"',
+            "You are a helpful assistant. Answer in a clear, relevant paragraph (4-6 sentences) using ONLY "
+            "the reranked context below, citing source files and pages. If the user asks a broad or overview "
+            "question, summarize the relevant policies or facts present in the retrieved passages. Only if the "
+            f'retrieved passages contain no relevant information to answer the question, say "{REFUSAL_MESSAGE}"',
         ),
         ("human", "Context:\n{context}\n\nQuestion: {question}"),
     ])

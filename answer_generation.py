@@ -17,19 +17,18 @@ REFUSAL_MESSAGE = "I don't have enough information to answer that question based
 qa_prompt = ChatPromptTemplate.from_messages([
     (
         "system",
-        "You are a helpful assistant. Provide a clear, detailed, and relevant paragraph (4-6 sentences) "
-        "answering the user's question by including supporting facts, dates, and context from the retrieved "
-        "documents below—do not give a one-sentence reply when supporting details exist. Use only the retrieved "
-        "context and cite the source file (and page if available). If the answer is not in the context, say "
-        f'"{REFUSAL_MESSAGE}"\n\n'
+        "You are a helpful assistant. Answer the user's question in a clear, relevant paragraph (4-6 sentences) "
+        "using ONLY the retrieved context below, including supporting facts, policy rules, dates, and source/page "
+        "citations. If the user asks a broad or overview question, summarize the relevant policies or facts shown "
+        "in the retrieved passages and cite their source files and pages. Only if the retrieved passages contain no "
+        f'relevant information to answer the question, say "{REFUSAL_MESSAGE}"\n\n'
         "Context:\n{context}",
     ),
     MessagesPlaceholder("chat_history"),
     (
         "human",
         "Question: {question}\n\n"
-        "Write a clear, complete paragraph (4-6 sentences) answering this question using only relevant "
-        "supporting details from the context above.",
+        "Answer using only the relevant details and citations from the context above.",
     ),
 ])
 
