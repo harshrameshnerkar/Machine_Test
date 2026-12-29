@@ -5,7 +5,7 @@ from logging.handlers import RotatingFileHandler
 
 
 def setup_logger(name: str = "PolicyQA", log_file: str = "logs/rag_app.log") -> logging.Logger:
-    """Configure a logger that writes to both console and a rotating file (Stack Overflow pattern)."""
+    """Configure a logger that writes to both console and a rotating file."""
     os.makedirs(os.path.dirname(log_file), exist_ok=True)
 
     logger = logging.getLogger(name)

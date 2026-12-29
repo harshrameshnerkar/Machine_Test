@@ -1,12 +1,3 @@
-# References:
-# - Medium (Hybrid EnsembleRetriever + HuggingFaceCrossEncoder + CrossEncoderReranker + ContextualCompressionRetriever):
-#   https://medium.com/@jhparmar/a-practical-guide-with-working-code-for-building-retrieval-augmented-systems-plus-a-look-at-the-96f679141aec
-#   Why we use it: Combines fast hybrid recall (k=6) with joint query-document Cross-Encoder scoring (top_n=4) for precision.
-# - Medium (Two-stage reranking): https://medium.com/@akanshak/the-critical-role-of-rerankers-in-rag-98309f52abe5
-#   Why we use it: Filters out noisy BM25/vector candidates before passing context to the LLM.
-# - Stack Overflow (Source citations): https://stackoverflow.com/questions/76369038/getting-the-source-of-information-with-langchain
-#   Why we use it: Reports the exact file path and page number of each reranked chunk.
-
 from langchain_classic.retrievers import ContextualCompressionRetriever
 from langchain_classic.retrievers.document_compressors import CrossEncoderReranker
 from langchain_community.cross_encoders import HuggingFaceCrossEncoder
@@ -26,7 +17,6 @@ REFUSAL_MESSAGE = "I don't have enough information to answer that question based
 
 def get_reranker(model_name: str = RERANKER_MODEL, top_n: int = 4):
     """Initialize fast local Cross-Encoder reranker compressor."""
-    # Reference (Medium): https://medium.com/@jhparmar/a-practical-guide-with-working-code-for-building-retrieval-augmented-systems-plus-a-look-at-the-96f679141aec
     cross_encoder = HuggingFaceCrossEncoder(
         model_name=model_name,
         model_kwargs={"device": "cpu"},

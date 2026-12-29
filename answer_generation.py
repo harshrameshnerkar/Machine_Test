@@ -1,10 +1,4 @@
-# References:
-# - Stack Overflow (ChatOllama & LangChain LCEL patterns): https://stackoverflow.com/questions/tagged/langchain?tab=Frequent
-#   Why we use it: Swaps ChatOpenAI for local ChatOllama via standard prompt | llm | StrOutputParser() LCEL chaining.
-# - Medium (Local RAG with LangChain & Ollama): https://pierre-schwartz.medium.com/implement-rag-with-langchain-and-local-ollama-models-3212b168cc3c
-#   Why we use it: Runs answer generation 100% locally on Ollama (qwen2.5:1.5b) without external API credits.
-# - Stack Overflow (Source metadata citations): https://stackoverflow.com/questions/76369038/getting-the-source-of-information-with-langchain
-#   Why we use it: Extracts source filenames and 1-based page numbers from retrieved documents for grounded citations.
+# Local answer generation pipeline using LangChain LCEL, Ollama, and metadata citations
 
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
@@ -57,7 +51,7 @@ def format_docs(docs) -> str:
 
 def extract_citations(docs) -> list[dict]:
     """Extract source file path, 1-based page location, and snippet preview from docs."""
-    # Reference (Stack Overflow): https://stackoverflow.com/questions/76369038/getting-the-source-of-information-with-langchain
+    # Normalize metadata into display-ready citations (1-based page index)
     citations = []
     for doc in docs:
         source = doc.metadata.get("source", "Unknown Source")

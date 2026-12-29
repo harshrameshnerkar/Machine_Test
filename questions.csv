@@ -1,0 +1,21 @@
+question,expected_answer,expected_source_file,expected_page
+"What is the Document ID of the Personal Protective Equipment policy?",POL-WH-010,Personal_Protective_Equipment_Selection_and_Use_Policy.pdf,1
+"What is the Document ID of the Construction Site Safety Management Policy?",POL-CS-001,Construction_Site_Safety_Management_Policy.pdf,1
+"What is the Document ID of the Electrical Safety, Isolation and Lockout/Tagout Policy?",POL-WH-009,Electrical_Safety_Isolation_and_Lockout_Tagout_Policy.pdf,1
+"What is the Document ID of the Fire Prevention, Hot Work and Fire Protection Policy?",POL-WH-007,Fire_Prevention_Hot_Work_and_Fire_Protection_Policy.pdf,1
+"What is the Document ID of the Forklift and Powered Industrial Truck Safety Policy?",POL-WH-003,Forklift_and_Powered_Industrial_Truck_Safety_Policy.pdf,1
+"What is the Document ID of the Hazardous Substances and Chemical Storage Policy?",POL-WH-006,Hazardous_Substances_and_Chemical_Storage_Policy.pdf,1
+"What should a worker do on discovering an emergency involving hazardous substances?",raise the alarm warn people nearby stop work follow site response plan,Hazardous_Substances_and_Chemical_Storage_Policy.pdf,7
+"What is the Document ID of the Lifting Operations, Cranes and Rigging Policy?",POL-CS-003,Lifting_Operations_Cranes_and_Rigging_Policy.pdf,1
+"Why must load weight be verified before a crane lift instead of guessing?",Guessing the load weight is not an acceptable planning method,Lifting_Operations_Cranes_and_Rigging_Policy.pdf,3
+"What is the Document ID of the Loading Bay, Dock Leveller and Trailer Safety Policy?",POL-WH-008,Loading_Bay_Dock_Leveller_and_Trailer_Safety_Policy.pdf,1
+"What is the Document ID of the Manual Handling and Ergonomics Policy?",POL-WH-005,Manual_Handling_and_Ergonomics_Policy.pdf,1
+"Who are the first three authors listed on the Attention Is All You Need paper?",Ashish Vaswani Noam Shazeer Niki Parmar,attention-is-all-you-need.pdf,1
+"How much did Microsoft pay to acquire GitHub?",$7.5 billion,Microsoft.txt,
+"Who founded Google and when was it founded?",Larry Page Sergey Brin September 4 1998,Google.txt,
+"What was NVIDIA's first graphics accelerator called?",NV1,Nvidia.txt,
+"Who founded SpaceX and in what year?",Elon Musk 2002,SpaceX.txt,
+"Who incorporated Tesla Motors in July 2003?",Martin Eberhard Marc Tarpenning,Tesla.txt,
+"What is the recipe for baking a chocolate cake?",unanswerable,unanswerable,
+"Who won the 2022 FIFA World Cup?",unanswerable,unanswerable,
+"How do I change a flat tire on a bicycle?",unanswerable,unanswerable,

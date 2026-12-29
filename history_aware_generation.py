@@ -1,13 +1,3 @@
-# References:
-# - Stack Overflow (create_history_aware_retriever + create_retrieval_chain + citations):
-#   https://stackoverflow.com/questions/78411267/langchain-rag-with-history-and-citations
-#   Why we use it: Rewrites follow-up questions referencing chat_history into standalone search queries before retrieval.
-# - Medium (History-aware RAG with source attribution & ChromaDB):
-#   https://medium.com/@smomoh96/building-a-rag-pipeline-with-source-attribution-and-history-aware-chat-using-langchain-and-chromadb-7ad070f7bfed
-#   Why we use it: Preserves retrieved source context alongside conversational memory so citations remain accurate across turns.
-# - Medium (Conversation History RAG): https://medium.com/@md.wasim3/lesson-15-conversation-history-rag-3daa75d545b6
-#   Why we use it: Structures MessagesPlaceholder("chat_history") cleanly with HumanMessage and AIMessage turns.
-
 from dotenv import load_dotenv
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.output_parsers import StrOutputParser
@@ -21,7 +11,7 @@ load_dotenv()
 LLM_MODEL = "qwen2.5:1.5b"
 REFUSAL_MESSAGE = "I don't have enough information to answer that question based on the provided documents."
 
-# Reference (Stack Overflow): https://stackoverflow.com/questions/78411267/langchain-rag-with-history-and-citations
+# Rewrite follow-up questions into standalone search queries when chat history exists
 CONTEXTUALIZE_Q_SYSTEM_PROMPT = (
     "Given a chat history and the latest user question "
     "which might reference context in the chat history, "

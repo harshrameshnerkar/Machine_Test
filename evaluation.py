@@ -1,10 +1,4 @@
-# References:
-# - Medium (RAG evaluation metrics & latency): https://medium.com/@Mustafa77/rag-part3-rag-evaluation-1d22c458d306
-#   Why we use it: Measures retrieval and generation latencies alongside end-to-end RAG output quality.
-# - Medium (Evaluating RAG quality in LangChain pipelines): https://medium.com/@kaushalsinh73/evaluating-rag-quality-in-langchain-pipelines-db8ee9552f76
-#   Why we use it: Evaluates the actual LangChain pipeline quantitatively on a curated policy/company query dataset.
-# - Medium (Retrieval quality: Hit Rate & MRR): https://medium.com/@nikhil.dharmaram/evaluate-retrieval-quality-in-rag-pipelines-mean-reciprocal-rank-mrr-and-average-precision-ap-5385486a3629
-#   Why we use it: Computes Retrieval Recall, MRR, and Answer Accuracy to compare configurations and chunk sizes.
+# End-to-end RAG evaluation script measuring retrieval recall, MRR, refusal accuracy, and answer quality
 
 import argparse
 import csv
@@ -128,8 +122,7 @@ def evaluate_suite(
     retrieval_only: bool = False,
 ) -> Dict[str, Any]:
     """Compute Retrieval Recall, MRR, Answer Accuracy, Refusal Accuracy, and latencies."""
-    # Reference (Medium - Hit Rate & MRR):
-    # https://medium.com/@nikhil.dharmaram/evaluate-retrieval-quality-in-rag-pipelines-mean-reciprocal-rank-mrr-and-average-precision-ap-5385486a3629
+    # Compute Retrieval Recall, Page Recall, and Mean Reciprocal Rank (MRR)
     if vectorstore is None:
         vectorstore = get_vectorstore()
     hybrid_retriever = get_hybrid_retriever(vectorstore=vectorstore, k=6 if use_reranker else 5)
