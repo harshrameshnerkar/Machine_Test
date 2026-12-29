@@ -1,0 +1,14 @@
+python-dotenv
+langchain-core
+langchain-community
+langchain-classic
+langchain-huggingface
+langchain-text-splitters
+langchain-chroma
+langchain-ollama
+chromadb
+sentence-transformers
+rank-bm25
+pymupdf
+rapidocr-onnxruntime
+streamlit
